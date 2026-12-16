@@ -1,7 +1,0 @@
-# Python libraries used by notebooks/make_charts.ipynb
-# Install them with:  pip install -r requirements.txt
-pandas>=2.0
-matplotlib>=3.7
-pymysql>=1.1
-scipy>=1.10
-ipykernel>=6.0
