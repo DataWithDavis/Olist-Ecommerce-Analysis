@@ -22,7 +22,7 @@ The [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datase
 |---|---|
 | `sql/01_setup_and_load.sql` | Creates the database and tables, and loads the CSV files |
 | `sql/02_data_checks.sql` | Checks row counts, missing values, the date range and duplicates |
-| `sql/03_analysis.sql` | Answers 20 business questions (Q1 to Q20) |
+| `sql/03_analysis.sql` | Answers 21 business questions (Q1 to Q21) |
 | `notebooks/make_charts.ipynb` | Runs the same queries against MySQL, draws the charts below and runs a chi-square test |
 | `images/` | The charts as PNG images |
 | `data/` | Put the Kaggle CSV files here (not included) |
@@ -73,17 +73,20 @@ Promising a later delivery date doesn't protect reviews either. Even among order
 
 Only 3% of customers ever place a second order (Q11). Even customers who first bought in early 2017, and had more than a year to return, came back only 4 to 7% of the time (Q18).
 
+And a late first order makes this worse. Among customers whose first order was in 2017, 2.9% ordered again after an on-time delivery, but only 1.8% after a late one. That's **40% fewer returning customers** (Q21). It isn't luck: a chi-square test gives p = 0.001. I only counted orders placed *after* the first parcel arrived, because an order placed before that can't have been affected by the delay.
+
 ## Recommendations
 
-1. Make deliveries faster, especially outside the south-east. Halving late deliveries would cut bad reviews by about 14%. Since late orders are spread across most sellers, the fix is probably in logistics (carriers, regional warehouses, sellers based closer to customers), not in removing a few sellers.
+1. Make deliveries faster, especially outside the south-east. Halving late deliveries would cut bad reviews by about 14%, and a late first order also means 40% fewer customers come back (Q21). Since late orders are spread across most sellers, the fix is probably in logistics (carriers, regional warehouses, sellers based closer to customers), not in removing a few sellers.
 2. Don't pad delivery estimates to avoid "late" orders. Longer promises still get worse reviews, even when they're met.
-3. Treat repeat buyers as the biggest opportunity. With 97% of customers buying once, even a small lift from follow-up emails or a second-order discount would add real revenue.
+3. Treat repeat buyers as the biggest opportunity. With 97% of customers buying once, even a small lift from follow-up emails or a second-order discount would add real revenue. Start with customers whose first order arrived late: they are the least likely to return, so an apology voucher is a cheap test.
 4. Prepare for November. Black Friday is the biggest month, so stock and delivery capacity need to be ready before it.
 
 ## Limitations
 
 - 2016 has very few orders, and September and October 2018 are incomplete, so I left them out of growth and cohort numbers.
 - Customers who first bought in 2018 had less time to come back, so their repeat rates in Q18 look lower than they will end up.
+- Q21 is based on small numbers: only 42 customers came back after a late first order. The gap is statistically real, but the exact "40%" could be anywhere from about 20% to 55%.
 - About 550 orders have more than one review. I averaged them so each order counts once.
 - All amounts are in Brazilian reais (R$). Revenue leaves out shipping costs.
 - These are correlations. Q20 rules out distance as the explanation, but other things could still play a part (for example, a product that ships late might also be a worse product). The "halve late deliveries" estimate in Q19 assumes late orders would be reviewed like on-time ones if they arrived on time.

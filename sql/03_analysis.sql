@@ -540,3 +540,65 @@ HAVING SUM(is_late) >= 20
 ORDER BY late_orders DESC;
 -- Result: in every one of these states, late orders score 1.5 to 2.6
 -- stars lower. So distance doesn't explain it: lateness does.
+
+
+-- ---------------------------------------------------------------------
+-- Q21. Does a late first order stop customers from coming back?
+-- This joins the two big findings: late deliveries (Q9) and almost
+-- nobody returning (Q11).
+--
+-- Step 1: every delivered order, with the real customer (customer_unique_id)
+-- Step 2: number each customer's orders by date. ROW_NUMBER() = 1 is
+--         their FIRST order.
+-- Step 3: keep first orders from 2017, so every customer had at least
+--         8 months to come back (the data ends in Aug 2018).
+-- Step 4: a customer "came back" if they ordered again AFTER the first
+--         order arrived. (An order placed before the parcel arrived
+--         can't have been affected by it arriving late.)
+-- Step 5: compare the comeback rate after a late vs an on-time first order.
+-- ---------------------------------------------------------------------
+WITH delivered AS (                         -- step 1
+    SELECT c.customer_unique_id,
+           o.order_id,
+           o.order_purchase_timestamp,
+           o.order_delivered_customer_date,
+           o.order_estimated_delivery_date
+    FROM orders AS o
+    JOIN customers AS c ON o.customer_id = c.customer_id
+    WHERE o.order_status = 'delivered'
+),
+numbered AS (                               -- step 2
+    SELECT *,
+           ROW_NUMBER() OVER (PARTITION BY customer_unique_id
+                              ORDER BY order_purchase_timestamp) AS order_number
+    FROM delivered
+),
+first_orders AS (                           -- step 3
+    SELECT customer_unique_id,
+           order_delivered_customer_date AS first_delivered,
+           DATEDIFF(order_delivered_customer_date, order_estimated_delivery_date) > 0 AS first_was_late
+    FROM numbered
+    WHERE order_number = 1
+      AND order_delivered_customer_date IS NOT NULL
+      AND order_purchase_timestamp >= '2017-01-01'
+      AND order_purchase_timestamp <  '2018-01-01'
+),
+came_back AS (                              -- step 4
+    SELECT DISTINCT f.customer_unique_id
+    FROM first_orders AS f
+    JOIN delivered AS d ON d.customer_unique_id = f.customer_unique_id
+    WHERE d.order_purchase_timestamp > f.first_delivered
+)
+SELECT CASE WHEN f.first_was_late = 1 THEN 'First order late'   -- step 5
+            ELSE 'First order on time'
+       END AS first_order,
+       COUNT(*)                     AS customers,
+       COUNT(cb.customer_unique_id) AS came_back,
+       ROUND(COUNT(cb.customer_unique_id) * 100 / COUNT(*), 2) AS came_back_percent
+FROM first_orders AS f
+LEFT JOIN came_back AS cb ON f.customer_unique_id = cb.customer_unique_id
+GROUP BY first_order
+ORDER BY first_order DESC;
+-- Result: on time 2.92% came back (1,159 of 39,743), late 1.76% (42 of 2,386).
+-- A late first order means about 40% fewer returning customers.
+-- (A chi-square test on these counts gives p = 0.001, so it isn't luck.)
