@@ -1,0 +1,8 @@
+# The raw Kaggle data is big (120 MB). Download it from Kaggle into data/.
+data/*.csv
+
+# Editor settings (may hold your local connection details)
+.vscode/
+
+# Jupyter temporary files
+.ipynb_checkpoints/
