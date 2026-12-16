@@ -26,6 +26,7 @@ The [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datase
 | `notebooks/make_charts.ipynb` | Runs the same queries against MySQL, draws the charts below and runs a chi-square test |
 | `images/` | The charts as PNG images |
 | `data/` | Put the Kaggle CSV files here (not included) |
+| `requirements.txt` | The Python libraries the notebook needs |
 | `powerbi/olist_dashboard.pbix` | The finished Power BI dashboard (open it in Power BI Desktop) |
 
 When I say "revenue" I mean the price of the items in delivered orders. Shipping isn't included, and neither are cancelled orders.
@@ -95,7 +96,7 @@ And a late first order makes this worse. Among customers whose first order was i
 1. Install MySQL 8, download the CSV files from Kaggle and put them in `data/`.
 2. Open `sql/01_setup_and_load.sql` and change the folder path in each `LOAD DATA` line to your own `data/` folder.
 3. Run the three SQL files in order.
-4. Install the Python libraries with `pip install pandas matplotlib pymysql scipy`. Then open `notebooks/make_charts.ipynb` and run all cells. The notebook connects to MySQL (it asks for your password and doesn't save it) and saves the charts to `images/`. If your MySQL uses a different port or user, change them in Step 3.
+4. Install the Python libraries with `pip install -r requirements.txt`. Then open `notebooks/make_charts.ipynb` and run all cells. The notebook connects to MySQL (it asks for your password and doesn't save it) and saves the charts to `images/`. If your MySQL uses a different port or user, change them in Step 3.
 
 ## Tools and skills
 
