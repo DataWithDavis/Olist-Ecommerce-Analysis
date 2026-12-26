@@ -2,7 +2,7 @@
 
 I analysed about 100,000 orders from Olist, a Brazilian online marketplace, using MySQL. The data runs from late 2016 to 2018. I wanted to know how fast the business was growing, where the money comes from, and why some customers leave bad reviews.
 
-The short answer to the last question: late deliveries. When an order arrives late, the average review drops from 4.3 to 2.3 stars, and 62% of those customers leave a 1 or 2 star review.
+The answer to the last question is late deliveries. When an order arrives late, the average review drops from 4.3 to 2.3 stars, and 62% of those customers leave a 1 or 2 star review.
 
 ## Dashboard
 
@@ -23,7 +23,7 @@ The [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datase
 | `sql/01_setup_and_load.sql` | Creates the database and tables, and loads the CSV files |
 | `sql/02_data_checks.sql` | Checks row counts, missing values, the date range and duplicates |
 | `sql/03_analysis.sql` | Answers 21 business questions (Q1 to Q21) |
-| `notebooks/make_charts.ipynb` | Runs the same queries against MySQL, draws the charts below and runs a chi-square test |
+| `notebooks/make_charts.ipynb` | Runs Q2, Q4, Q9, Q15 and Q21 against MySQL, draws the charts below and runs two chi-square tests |
 | `images/` | The charts as PNG images |
 | `data/` | Put the Kaggle CSV files here (not included) |
 | `requirements.txt` | The Python libraries the notebook needs |
@@ -45,21 +45,21 @@ Delivered orders brought in R$ 13.2 million across 96,478 orders, about R$ 137 p
 
 No single category dominates. Health & beauty is the biggest, and it brings in only 9% of revenue (Q4).
 
-Geography is a different story. São Paulo state alone brings in 38% of revenue, and São Paulo, Rio de Janeiro and Minas Gerais together bring in 63% (Q6). Most customers pay by credit card (78% of the money). Boleto, a Brazilian bank slip, comes second at 18% (Q7).
+Location is much more concentrated. São Paulo state alone brings in 38% of revenue, and São Paulo, Rio de Janeiro and Minas Gerais together bring in 63% (Q6). Most customers pay by credit card (78% of the money). Boleto, a Brazilian bank slip, comes second at 18% (Q7).
 
 ![Top 10 categories](images/3_top_categories.png)
 
 ### Late deliveries ruin reviews
 
-The average delivery takes 12.5 days, and 6.8% of orders arrive after the promised day (Q8). Customers punish those late orders hard. On-time orders average 4.29 stars and late ones 2.27. Only 9% of on-time orders get a 1 or 2 star review, compared with 62% of late orders (Q9).
+The average delivery takes 12.5 days, and 6.8% of orders arrive after the promised day (Q8). On-time orders average 4.29 stars and late ones 2.27. Only 9% of on-time orders get a 1 or 2 star review, compared with 62% of late orders (Q9).
 
 ![Late vs on-time reviews](images/2_late_vs_ontime_reviews.png)
 
-This isn't luck. Late orders are 6.8 times as likely to get a bad review. The gap is 53 percentage points, and I'm 95% sure the true gap is between 52 and 54 points. A chi-square test agrees (p below 0.001, see the notebook). With this many orders, the size of the gap matters more than the p-value.
+Late orders are 6.8 times as likely to get a bad review. The gap is 53 percentage points, and I'm 95% sure the true gap is between 52 and 54 points. A chi-square test in the notebook confirms it isn't luck (p below 0.001). With this many orders, the size of the gap matters more than the p-value.
 
 Could it be distance instead? Far-away states get more late orders, so maybe those customers are just harder to please. To check, I compared late and on-time orders inside each state, where the distance is about the same for everyone (Q20). In every state with at least 20 late orders, late orders score 1.5 to 2.6 stars lower. So it's the lateness, not the distance.
 
-To put a number on it: if half of the late orders had arrived on time, and got reviewed like on-time orders, Olist would have avoided about 1,700 bad reviews. That's 14% of all its 1 and 2 star reviews (Q19).
+If half of the late orders had arrived on time, and got reviewed like on-time orders, Olist would have avoided about 1,700 bad reviews. That's 14% of all its 1 and 2 star reviews (Q19).
 
 I expected a handful of bad sellers to be behind most of the late deliveries, but that isn't what the data shows. Among sellers with at least 50 orders, 20 are late more than 15% of the time, and the worst is late 30% of the time. Together those 20 sellers account for only 6% of all late orders (Q16). Lateness is spread across the whole network, which makes it look like a shipping problem rather than a seller problem.
 
@@ -67,13 +67,13 @@ Location matters a lot. Customers in São Paulo get their orders in 8.7 days on 
 
 ![Delivery days by state](images/4_delivery_days_by_state.png)
 
-Promising a later delivery date doesn't protect reviews either. Even among orders that arrived on time, the ones promised in under 15 days scored 4.42, while those promised in 35+ days scored 4.15 (Q17). People seem to dislike a long wait even when it's exactly what they were told. Long promises mostly go to far-away states, though, so distance may be part of this too.
+Promising a later delivery date doesn't protect reviews either. Even among orders that arrived on time, the ones promised in under 15 days scored 4.41, while those promised in 35+ days scored 4.15 (Q17). People seem to dislike a long wait even when it's exactly what they were told. Long promises mostly go to far-away states, though, so distance may be part of this too.
 
 ### Almost nobody comes back
 
 Only 3% of customers ever place a second order (Q11). Even customers who first bought in early 2017, and had more than a year to return, came back only 4 to 7% of the time (Q18).
 
-And a late first order makes this worse. Among customers whose first order was in 2017, 2.9% ordered again after an on-time delivery, but only 1.8% after a late one. That's **40% fewer returning customers** (Q21). It isn't luck: a chi-square test gives p = 0.001. I only counted orders placed *after* the first parcel arrived, because an order placed before that can't have been affected by the delay.
+A late first order makes this worse. Among customers whose first order was in 2017, 2.9% ordered again after an on-time delivery, but only 1.8% after a late one, which is 40% fewer returning customers (Q21). A chi-square test in the notebook gives p = 0.001, so it isn't luck. I only counted orders placed *after* the first parcel arrived, because an order placed before that can't have been affected by the delay.
 
 ## Recommendations
 
@@ -100,4 +100,4 @@ And a late first order makes this worse. Among customers whose first order was i
 
 ## Tools and skills
 
-MySQL 8.0, VS Code with SQLTools, and Python (pandas, matplotlib, scipy) in a Jupyter notebook. The SQL uses inner and left joins, GROUP BY, CASE WHEN, subqueries, CTEs, window functions (LAG, RANK, SUM OVER), date functions, and cleaning while loading (NULLIF).
+MySQL 8.0, VS Code with SQLTools, and Python (pandas, matplotlib, scipy) in a Jupyter notebook. The SQL uses inner and left joins, GROUP BY, CASE WHEN, subqueries, CTEs, window functions (LAG, RANK, ROW_NUMBER, SUM OVER), date functions, and cleaning while loading (NULLIF).
